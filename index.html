@@ -1,26 +1,13 @@
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Retro Flip Clock | 復古翻頁鐘</title>
   <style>
-    /* ----------------------------------------------------
-       1. 全局變數與基礎設定
-    ---------------------------------------------------- */
-    :root {
-      --bg-color: #0f1115;
-      --card-bg: #1e222b;
-      --card-gradient-top: #252a35;
-      --card-gradient-bottom: #191c24;
-      --text-color: #f0f3f8;
-      --accent-color: #4f46e5;
-      --accent-hover: #6366f1;
-      --border-color: #2e3545;
-      --shadow-color: rgba(0, 0, 0, 0.6);
-      --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    }
-
+    /* ==========================================
+       1. 全局與基礎樣式 (Global Settings)
+       ========================================== */
     * {
       box-sizing: border-box;
       margin: 0;
@@ -28,9 +15,9 @@
     }
 
     body {
-      background-color: var(--bg-color);
-      color: var(--text-color);
-      font-family: var(--font-family);
+      background: radial-gradient(circle at center, #1b1c22 0%, #090a0f 100%);
+      color: #e0e0e0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
@@ -45,63 +32,51 @@
       flex-direction: column;
       align-items: center;
       gap: 30px;
-      max-width: 1000px;
-      width: 100%;
+      max-width: 100%;
     }
 
-    /* ----------------------------------------------------
-       2. Header & 控制列 (日期/格式切換)
-    ---------------------------------------------------- */
+    /* ==========================================
+       2. 日期與控制項區塊 (Header Info & Switch)
+       ========================================== */
     .header-panel {
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      width: 100%;
-      max-width: 780px;
-      padding: 0 10px;
-    }
-
-    .date-display {
-      font-size: 1.25rem;
-      font-weight: 500;
-      letter-spacing: 1px;
-      color: #9ca3af;
-      display: flex;
+      flex-direction: column;
       align-items: center;
       gap: 12px;
     }
 
-    .day-badge {
-      background: var(--card-bg);
-      border: 1px solid var(--border-color);
-      color: #e5e7eb;
-      padding: 4px 12px;
-      border-radius: 6px;
-      font-size: 0.9rem;
-      font-weight: 600;
+    .date-display {
+      font-size: 1.25rem;
+      letter-spacing: 2px;
+      color: #a0a5b5;
+      font-weight: 500;
+      text-transform: uppercase;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
     }
 
-    .format-toggle {
+    .controls {
       display: flex;
       align-items: center;
-      gap: 10px;
-      background: var(--card-bg);
-      padding: 6px 12px;
-      border-radius: 20px;
-      border: 1px solid var(--border-color);
+      gap: 15px;
+      background: rgba(255, 255, 255, 0.05);
+      padding: 6px 16px;
+      border-radius: 30px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(8px);
     }
 
-    .format-toggle span {
+    .toggle-label {
       font-size: 0.85rem;
-      color: #9ca3af;
-      font-weight: 600;
+      color: #8a8f9e;
+      user-select: none;
     }
 
+    /* 切換按鈕 (Toggle Switch) */
     .switch {
       position: relative;
       display: inline-block;
-      width: 44px;
-      height: 22px;
+      width: 46px;
+      height: 24px;
     }
 
     .switch input {
@@ -114,9 +89,10 @@
       position: absolute;
       cursor: pointer;
       top: 0; left: 0; right: 0; bottom: 0;
-      background-color: #374151;
-      transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-      border-radius: 22px;
+      background-color: #2c2f38;
+      transition: .3s;
+      border-radius: 24px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
     }
 
     .slider:before {
@@ -126,141 +102,130 @@
       width: 16px;
       left: 3px;
       bottom: 3px;
-      background-color: white;
-      transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      background-color: #d1d5db;
+      transition: .3s;
       border-radius: 50%;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.4);
     }
 
     input:checked + .slider {
-      background-color: var(--accent-color);
+      background-color: #e59837;
     }
 
     input:checked + .slider:before {
       transform: translateX(22px);
+      background-color: #ffffff;
     }
 
-    /* ----------------------------------------------------
-       3. 翻頁鐘主體 UI Components
-    ---------------------------------------------------- */
-    .clock-grid {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 20px;
-      position: relative;
-    }
-
-    .group-container {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .flip-group {
-      display: flex;
-      gap: 8px;
-    }
-
-    .group-label {
+    .am-pm-badge {
       font-size: 0.85rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 2px;
-      color: #6b7280;
+      font-weight: 700;
+      color: #e59837;
+      min-width: 32px;
+      text-align: left;
     }
 
-    .separator {
+    /* ==========================================
+       3. 翻頁鐘主體 (Flip Clock Layout)
+       ========================================== */
+    .clock {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .colon {
       font-size: 3.5rem;
-      font-weight: 700;
-      color: #4b5563;
-      margin-top: -25px;
+      font-weight: bold;
+      color: #4a4e5d;
+      margin-top: -10px;
+      animation: pulse 1s infinite alternate;
       user-select: none;
-      animation: pulse 2s infinite;
     }
 
     @keyframes pulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.3; }
+      from { opacity: 0.3; }
+      to { opacity: 0.9; }
     }
 
-    /* AM/PM 標示 */
-    .ampm-indicator {
-      position: absolute;
-      right: -55px;
-      bottom: 40px;
-      font-size: 1.1rem;
-      font-weight: 700;
-      color: var(--accent-color);
-      background: var(--card-bg);
-      border: 1px solid var(--border-color);
-      padding: 6px 10px;
-      border-radius: 8px;
-      letter-spacing: 1px;
-      display: none; /* 24H 模式下隱藏 */
+    .card-group {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
     }
 
-    /* ----------------------------------------------------
-       4. 3D 翻頁卡片核心 CSS (Flip Card Core)
-    ---------------------------------------------------- */
+    .card-label {
+      font-size: 0.75rem;
+      letter-spacing: 1.5px;
+      color: #6b7280;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    /* ==========================================
+       4. 擬真 3D 翻頁卡片 (3D Flip Animation)
+       ========================================== */
     .flip-card {
       position: relative;
       width: 100px;
-      height: 140px;
-      font-size: 5.5rem;
+      height: 120px;
+      font-size: 4.5rem;
       font-weight: 800;
-      line-height: 140px;
-      border-radius: 12px;
+      line-height: 120px;
+      border-radius: 10px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.7), 0 2px 4px rgba(0,0,0,0.5);
       perspective: 400px;
-      box-shadow: 0 10px 25px var(--shadow-color);
+      background: #15161b;
       user-select: none;
     }
 
-    /* 上半部與下半部通用樣式 */
-    .card-top, .card-bottom {
+    .digit-half {
       position: absolute;
       left: 0;
       right: 0;
+      height: 50%;
       overflow: hidden;
-      background: linear-gradient(180deg, var(--card-gradient-top) 0%, var(--card-gradient-bottom) 100%);
+      background: #22242b;
+      color: #f3f4f6;
       text-align: center;
-      color: var(--text-color);
-      border-left: 1px solid rgba(255, 255, 255, 0.05);
-      border-right: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 8px;
     }
 
-    .card-top {
+    /* 頂部半頁 */
+    .digit-half.top {
       top: 0;
-      height: 50%;
-      border-top-left-radius: 12px;
-      border-top-right-radius: 12px;
-      border-top: 1px solid rgba(255, 255, 255, 0.1);
-      border-bottom: 1px solid rgba(0, 0, 0, 0.7);
+      border-top-left-radius: 10px;
+      border-top-right-radius: 10px;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.6);
+      background: linear-gradient(to bottom, #2a2d36 0%, #1e2027 100%);
     }
 
-    .card-top span {
+    .digit-half.top span {
       position: absolute;
       top: 0;
-      left: 50%;
-      transform: translateX(-50%);
+      left: 0;
+      width: 100%;
+      height: 200%;
     }
 
-    .card-bottom {
+    /* 底部半頁 */
+    .digit-half.bottom {
       bottom: 0;
-      height: 50%;
-      border-bottom-left-radius: 12px;
-      border-bottom-right-radius: 12px;
-      border-bottom: 1px solid rgba(0, 0, 0, 0.5);
+      border-bottom-left-radius: 10px;
+      border-bottom-right-radius: 10px;
+      background: linear-gradient(to bottom, #1e2027 0%, #17181f 100%);
     }
 
-    .card-bottom span {
+    .digit-half.bottom span {
       position: absolute;
       bottom: 0;
-      left: 50%;
-      transform: translateX(-50%);
+      left: 0;
+      width: 100%;
+      height: 200%;
     }
 
-    /* 卡片中央分隔裂縫效果 */
+    /* 中央分界縫隙線 */
     .flip-card::after {
       content: "";
       position: absolute;
@@ -268,108 +233,93 @@
       left: 0;
       right: 0;
       height: 2px;
-      background-color: rgba(10, 12, 16, 0.8);
-      transform: translateY(-50%);
-      z-index: 5;
+      background: rgba(0, 0, 0, 0.8);
       box-shadow: 0 1px 1px rgba(255, 255, 255, 0.05);
+      z-index: 10;
+      transform: translateY(-50%);
     }
 
-    /* 翻頁動態疊層 */
-    .flip-card .flip-leaf-top,
-    .flip-card .flip-leaf-bottom {
+    /* 動態翻頁葉片 (Flip Leaves) */
+    .leaf {
       position: absolute;
       left: 0;
       right: 0;
       height: 50%;
       overflow: hidden;
-      background: linear-gradient(180deg, var(--card-gradient-top) 0%, var(--card-gradient-bottom) 100%);
+      background: #22242b;
+      color: #f3f4f6;
       text-align: center;
       backface-visibility: hidden;
-      -webkit-backface-visibility: hidden;
-    }
-
-    .flip-card .flip-leaf-top {
-      top: 0;
-      border-top-left-radius: 12px;
-      border-top-right-radius: 12px;
-      transform-origin: bottom;
-      border-top: 1px solid rgba(255, 255, 255, 0.1);
-      border-bottom: 1px solid rgba(0, 0, 0, 0.7);
-      z-index: 3;
-    }
-
-    .flip-card .flip-leaf-top span {
-      position: absolute;
-      top: 0;
-      left: 50%;
-      transform: translateX(-50%);
-    }
-
-    .flip-card .flip-leaf-bottom {
-      bottom: 0;
-      border-bottom-left-radius: 12px;
-      border-bottom-right-radius: 12px;
-      transform-origin: top;
-      border-bottom: 1px solid rgba(0, 0, 0, 0.5);
+      transform-style: preserve-3d;
       z-index: 2;
     }
 
-    .flip-card .flip-leaf-bottom span {
+    .leaf.flip-top {
+      top: 0;
+      transform-origin: bottom;
+      border-top-left-radius: 10px;
+      border-top-right-radius: 10px;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.6);
+      background: linear-gradient(to bottom, #2a2d36 0%, #1e2027 100%);
+      animation: flip-top-anim 0.3s ease-in forwards;
+    }
+
+    .leaf.flip-top span {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 200%;
+    }
+
+    .leaf.flip-bottom {
+      bottom: 0;
+      transform-origin: top;
+      border-bottom-left-radius: 10px;
+      border-bottom-right-radius: 10px;
+      background: linear-gradient(to bottom, #1e2027 0%, #17181f 100%);
+      transform: rotateX(90deg);
+      animation: flip-bottom-anim 0.3s ease-out 0.3s forwards;
+    }
+
+    .leaf.flip-bottom span {
       position: absolute;
       bottom: 0;
-      left: 50%;
-      transform: translateX(-50%);
+      left: 0;
+      width: 100%;
+      height: 200%;
     }
 
-    /* 翻頁動畫 Keyframes */
-    .flip-card.flipping .flip-leaf-top {
-      animation: flip-top 0.3s ease-in forwards;
-    }
-
-    .flip-card.flipping .flip-leaf-bottom {
-      animation: flip-bottom 0.3s 0.3s ease-out forwards;
-    }
-
-    @keyframes flip-top {
+    /* 動態關鍵幀 */
+    @keyframes flip-top-anim {
       0% { transform: rotateX(0deg); }
       100% { transform: rotateX(-90deg); }
     }
 
-    @keyframes flip-bottom {
+    @keyframes flip-bottom-anim {
       0% { transform: rotateX(90deg); }
       100% { transform: rotateX(0deg); }
     }
 
-    /* ----------------------------------------------------
-       5. 響應式微調 (RWD)
-    ---------------------------------------------------- */
-    @media (max-width: 768px) {
-      .header-panel {
-        flex-direction: column-reverse;
-        gap: 15px;
-      }
-      .clock-grid {
-        gap: 10px;
+    /* ==========================================
+       5. 響應式微調 (Responsive Scaling)
+       ========================================== */
+    @media (max-width: 600px) {
+      .clock {
+        gap: 8px;
       }
       .flip-card {
-        width: 54px;
-        height: 80px;
-        font-size: 3.2rem;
-        line-height: 80px;
-        border-radius: 8px;
+        width: 65px;
+        height: 85px;
+        font-size: 3rem;
+        line-height: 85px;
+        border-radius: 6px;
       }
-      .card-top, .card-leaf-top { border-top-left-radius: 8px; border-top-right-radius: 8px; }
-      .card-bottom, .card-leaf-bottom { border-bottom-left-radius: 8px; border-bottom-right-radius: 8px; }
-      .separator {
-        font-size: 2rem;
-        margin-top: -15px;
+      .colon {
+        font-size: 2.2rem;
       }
-      .ampm-indicator {
-        position: relative;
-        right: auto;
-        bottom: auto;
-        align-self: center;
-        margin-top: 10px;
+      .date-display {
+        font-size: 1rem;
       }
     }
   </style>
@@ -377,210 +327,167 @@
 <body>
 
   <div class="container">
-    <!-- 頂部資訊與控制欄 -->
+    <!-- 日期與 12/24小時切換區 -->
     <div class="header-panel">
-      <div class="date-display">
-        <span id="date-text">---- 年 -- 月 -- 日</span>
-        <span id="day-text" class="day-badge">---</span>
-      </div>
-
-      <div class="format-toggle">
-        <span>12H</span>
+      <div class="date-display" id="dateDisplay">2026 年 08 月 14 日 星期五</div>
+      <div class="controls">
+        <span class="toggle-label">24H</span>
         <label class="switch">
-          <input type="checkbox" id="format-switch" checked>
+          <input type="checkbox" id="formatToggle">
           <span class="slider"></span>
         </label>
-        <span>24H</span>
+        <span class="toggle-label">12H</span>
+        <span class="am-pm-badge" id="amPmBadge"></span>
       </div>
     </div>
 
-    <!-- 翻頁鐘主要區域 -->
-    <div class="clock-grid">
-      <!-- 小時 -->
-      <div class="group-container">
-        <div class="flip-group">
-          <div class="flip-card" id="h1"><div class="card-top"><span>0</span></div><div class="card-bottom"><span>0</span></div></div>
-          <div class="flip-card" id="h2"><div class="card-top"><span>0</span></div><div class="card-bottom"><span>0</span></div></div>
+    <!-- 復古翻頁鐘主體 -->
+    <div class="clock">
+      <!-- 時 -->
+      <div class="card-group">
+        <div class="flip-card" id="hoursCard">
+          <div class="digit-half top"><span class="val">00</span></div>
+          <div class="digit-half bottom"><span class="val">00</span></div>
         </div>
-        <span class="group-label">Hours</span>
+        <span class="card-label">HOURS</span>
       </div>
 
-      <div class="separator">:</div>
+      <div class="colon">:</div>
 
-      <!-- 分鐘 -->
-      <div class="group-container">
-        <div class="flip-group">
-          <div class="flip-card" id="m1"><div class="card-top"><span>0</span></div><div class="card-bottom"><span>0</span></div></div>
-          <div class="flip-card" id="m2"><div class="card-top"><span>0</span></div><div class="card-bottom"><span>0</span></div></div>
+      <!-- 分 -->
+      <div class="card-group">
+        <div class="flip-card" id="minutesCard">
+          <div class="digit-half top"><span class="val">00</span></div>
+          <div class="digit-half bottom"><span class="val">00</span></div>
         </div>
-        <span class="group-label">Minutes</span>
+        <span class="card-label">MINUTES</span>
       </div>
 
-      <div class="separator">:</div>
+      <div class="colon">:</div>
 
-      <!-- 秒鐘 -->
-      <div class="group-container">
-        <div class="flip-group">
-          <div class="flip-card" id="s1"><div class="card-top"><span>0</span></div><div class="card-bottom"><span>0</span></div></div>
-          <div class="flip-card" id="s2"><div class="card-top"><span>0</span></div><div class="card-bottom"><span>0</span></div></div>
+      <!-- 秒 -->
+      <div class="card-group">
+        <div class="flip-card" id="secondsCard">
+          <div class="digit-half top"><span class="val">00</span></div>
+          <div class="digit-half bottom"><span class="val">00</span></div>
         </div>
-        <span class="group-label">Seconds</span>
+        <span class="card-label">SECONDS</span>
       </div>
-
-      <!-- AM/PM 標示 (僅 12H 模式顯示) -->
-      <div id="ampm" class="ampm-indicator">AM</div>
     </div>
   </div>
 
   <script>
     /**
-     * 翻頁卡片類別 (FlipCard Class)
-     * 封裝單一數字卡片的 DOM 結構控制與 3D 翻頁動畫邏輯
+     * FlipCard 類別：封裝單個翻頁卡片的 DOM 與動態邏輯
      */
     class FlipCard {
       constructor(element) {
         this.element = element;
-        this.topVal = this.element.querySelector('.card-top span');
-        this.bottomVal = this.element.querySelector('.card-bottom span');
-        this.currentValue = '0';
+        this.topHalf = element.querySelector('.digit-half.top .val');
+        this.bottomHalf = element.querySelector('.digit-half.bottom .val');
+        this.currentValue = null;
       }
 
       /**
-       * 設置數值並觸發動畫
-       * @param {string|number} newValue - 新數字
+       * 更新卡片數值並在數值改變時觸發 3D 翻頁動畫
        */
-      setVal(newValue) {
-        newValue = String(newValue);
+      update(newValue) {
+        // 若值未改變或初次載入，直接靜態設定
         if (this.currentValue === newValue) return;
 
-        // 移除先前的動畫殘留
-        this.element.classList.remove('flipping');
-        const oldLeaves = this.element.querySelectorAll('.flip-leaf-top, .flip-leaf-bottom');
-        oldLeaves.forEach(node => node.remove());
+        if (this.currentValue === null) {
+          this.currentValue = newValue;
+          this.topHalf.textContent = newValue;
+          this.bottomHalf.textContent = newValue;
+          return;
+        }
 
-        // 建立動畫頁片
+        const oldValue = this.currentValue;
+        this.currentValue = newValue;
+
+        // 移除先前的動態葉片
+        const oldLeaves = this.element.querySelectorAll('.leaf');
+        oldLeaves.forEach(leaf => leaf.remove());
+
+        // 1. 建立下翻的前半段動畫葉片 (Flip Top)
         const leafTop = document.createElement('div');
-        leafTop.className = 'flip-leaf-top';
-        leafTop.innerHTML = `<span>${this.currentValue}</span>`;
+        leafTop.className = 'leaf flip-top';
+        leafTop.innerHTML = `<span class="val">${oldValue}</span>`;
 
+        // 2. 建立下翻的後半段動畫葉片 (Flip Bottom)
         const leafBottom = document.createElement('div');
-        leafBottom.className = 'flip-leaf-bottom';
-        leafBottom.innerHTML = `<span>${newValue}</span>`;
+        leafBottom.className = 'leaf flip-bottom';
+        leafBottom.innerHTML = `<span class="val">${newValue}</span>`;
 
-        // 預先更新下半部底層背景為新數字
-        this.bottomVal.textContent = newValue;
+        // 在動態開始前，靜態底層預先準備好新舊數值
+        this.topHalf.textContent = newValue;
+        this.bottomHalf.textContent = oldValue;
 
-        // 插入動畫節點
         this.element.appendChild(leafTop);
         this.element.appendChild(leafBottom);
 
-        // 強制 DOM 重繪以確保 CSS 動畫流暢觸發
-        void this.element.offsetWidth;
-        this.element.classList.add('flipping');
-
-        // 動畫結束後更新上半部背景並清理 DOM
+        // 動態結束時清理 DOM 並修正底層靜態數值
         setTimeout(() => {
-          this.topVal.textContent = newValue;
+          this.bottomHalf.textContent = newValue;
           leafTop.remove();
           leafBottom.remove();
-          this.element.classList.remove('flipping');
         }, 600);
-
-        this.currentValue = newValue;
-      }
-
-      /**
-       * 強制刷新（無視動畫，用於切換 12/24H 模式）
-       */
-      setValueDirectly(newValue) {
-        newValue = String(newValue);
-        this.currentValue = newValue;
-        this.topVal.textContent = newValue;
-        this.bottomVal.textContent = newValue;
       }
     }
 
-    /* ----------------------------------------------------
-       時鐘主體邏輯控制器
-    ---------------------------------------------------- */
-    document.addEventListener('DOMContentLoaded', () => {
-      // 初始化 6 個翻頁單元
-      const cards = {
-        h1: new FlipCard(document.getElementById('h1')),
-        h2: new FlipCard(document.getElementById('h2')),
-        m1: new FlipCard(document.getElementById('m1')),
-        m2: new FlipCard(document.getElementById('m2')),
-        s1: new FlipCard(document.getElementById('s1')),
-        s2: new FlipCard(document.getElementById('s2'))
-      };
+    // 初始化時、分、秒卡片實例
+    const hoursCard = new FlipCard(document.getElementById('hoursCard'));
+    const minutesCard = new FlipCard(document.getElementById('minutesCard'));
+    const secondsCard = new FlipCard(document.getElementById('secondsCard'));
 
-      const dateText = document.getElementById('date-text');
-      const dayText = document.getElementById('day-text');
-      const ampmText = document.getElementById('ampm');
-      const formatSwitch = document.getElementById('format-switch');
+    const dateDisplay = document.getElementById('dateDisplay');
+    const formatToggle = document.getElementById('formatToggle');
+    const amPmBadge = document.getElementById('amPmBadge');
 
-      let is24HourMode = formatSwitch.checked;
-      let lastDateString = '';
+    const WEEKDAYS = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
 
-      const daysOfWeek = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+    /**
+     * 主時鐘刷新函數
+     */
+    function updateClock() {
+      const now = new Date();
 
-      // 切換開關事件
-      formatSwitch.addEventListener('change', (e) => {
-        is24HourMode = e.target.checked;
-        updateClock(true); // 強制重新整理
-      });
+      // 1. 日期顯示
+      const year = now.getFullYear();
+      const month = String(now.getMonth() + 1).padStart(2, '0');
+      const date = String(now.getDate()).padStart(2, '0');
+      const day = WEEKDAYS[now.getDay()];
+      dateDisplay.textContent = `${year} 年 ${month} 月 ${date} 日 ${day}`;
 
-      /**
-       * 時鐘核心更新函式
-       * @param {boolean} forceReset - 是否無視動畫強制刷新 DOM
-       */
-      function updateClock(forceReset = false) {
-        const now = new Date();
+      // 2. 時間計算 (12 / 24 小時制)
+      let hours = now.getHours();
+      const is12Hour = formatToggle.checked;
 
-        // 1. 更新日期 (每日更新一次即可)
-        const dateStr = `${now.getFullYear()} 年 ${now.getMonth() + 1} 月 ${now.getDate()} 日`;
-        if (dateStr !== lastDateString) {
-          dateText.textContent = dateStr;
-          dayText.textContent = daysOfWeek[now.getDay()];
-          lastDateString = dateStr;
-        }
-
-        // 2. 解析時間數值
-        let hours = now.getHours();
-        const minutes = String(now.getMinutes()).padStart(2, '0');
-        const seconds = String(now.getSeconds()).padStart(2, '0');
-
-        if (!is24HourMode) {
-          ampmText.style.display = 'block';
-          ampmText.textContent = hours >= 12 ? 'PM' : 'AM';
-          hours = hours % 12;
-          hours = hours ? hours : 12; // 0 時轉為 12
-        } else {
-          ampmText.style.display = 'none';
-        }
-
-        const hoursStr = String(hours).padStart(2, '0');
-
-        // 3. 套用至翻頁卡片
-        const targetValues = {
-          h1: hoursStr[0], h2: hoursStr[1],
-          m1: minutes[0],  m2: minutes[1],
-          s1: seconds[0],  s2: seconds[1]
-        };
-
-        Object.keys(cards).forEach(key => {
-          if (forceReset) {
-            cards[key].setValueDirectly(targetValues[key]);
-          } else {
-            cards[key].setVal(targetValues[key]);
-          }
-        });
+      if (is12Hour) {
+        const ampm = hours >= 12 ? 'PM' : 'AM';
+        amPmBadge.textContent = ampm;
+        hours = hours % 12;
+        hours = hours ? hours : 12; // 0 時轉為 12
+      } else {
+        amPmBadge.textContent = '';
       }
 
-      // 初始化顯示並建立高頻校準 Timer
-      updateClock(true);
-      setInterval(() => updateClock(false), 1000);
-    });
+      const hStr = String(hours).padStart(2, '0');
+      const mStr = String(now.getMinutes()).padStart(2, '0');
+      const sStr = String(now.getSeconds()).padStart(2, '0');
+
+      // 3. 驅動卡片更新
+      hoursCard.update(hStr);
+      minutesCard.update(mStr);
+      secondsCard.update(sStr);
+    }
+
+    // 切換時序格式時立即刷新
+    formatToggle.addEventListener('change', updateClock);
+
+    // 啟動定時器，每 200ms 檢查一次（確保時間精確同步）
+    setInterval(updateClock, 200);
+    updateClock();
   </script>
 </body>
 </html>
